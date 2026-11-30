@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import { supabase } from "../config/supabase.js";
 
@@ -20,6 +19,31 @@ router.get("/", async (req, res) => {
   }));
 
   res.status(200).json(tasks);
+});
+
+router.get("/:id", async (req, res) => {
+  const { id } = req.params;
+
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) {
+    return res.status(500).json({ error: error.message });
+  }
+
+  if (!data) {
+    return res.status(404).json({
+      error: "Tarefa não encontrada."
+    });
+  }
+
+  res.status(200).json({
+    ...data,
+    dueDate: data.due_date
+  });
 });
 
 router.post("/", async (req, res) => {
